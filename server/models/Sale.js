@@ -14,9 +14,14 @@ const saleSchema = new mongoose.Schema(
       },
     ],
     subtotal: Number,
+    discount: { type: Number, default: 0 },
     tax: Number,
     total: Number,
     profit: Number,
+    customer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Customer',
+    },
     cashier: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

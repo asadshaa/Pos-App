@@ -1,151 +1,80 @@
-import { useState, useContext } from 'react';
-import api from '../../utils/api';
-import { AuthContext } from '../../context/AuthContext';
-import { useNavigate, Link } from 'react-router-dom';
-import { Mail, Lock, LogIn, AlertCircle } from 'lucide-react';
-import LoadingSpinner from '../../components/LoadingSpinner';
-import Toast from '../../components/Toast';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { LayoutDashboard, Loader2 } from 'lucide-react';
 
 export default function Login() {
-  const [form, setForm] = useState({ email: '', password: '' });
-  const [message, setMessage] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [showToast, setShowToast] = useState(false);
-  const [toastType, setToastType] = useState('error');
-  const { loginWithToken } = useContext(AuthContext);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setMessage('');
-
-    try {
-      const { data } = await api.post('/auth/login', form);
-      loginWithToken(data.token, data.user);
-      setToastType('success');
-      setMessage('Login successful!');
-      setShowToast(true);
-      setTimeout(() => navigate('/dashboard'), 1000);
-    } catch (err) {
-      const errorMsg = err?.response?.data?.message || 'Login failed. Please try again.';
-      setMessage(errorMsg);
-      setToastType('error');
-      setShowToast(true);
-    } finally {
-      setLoading(false);
+    setIsSubmitting(true);
+    const res = await login({ email, password });
+    setIsSubmitting(false);
+    if (res.success) {
+      navigate('/dashboard');
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-4">
-      {showToast && (
-        <Toast
-          type={toastType}
-          message={message}
-          onClose={() => setShowToast(false)}
-        />
-      )}
+    <div className="min-h-screen flex items-center justify-center bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900 via-slate-900 to-black p-4">
+      <div className="glass-dark p-8 rounded-2xl w-full max-w-md relative overflow-hidden border border-purple-500/20 shadow-glow">
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-50"></div>
 
-      <div className="w-full max-w-md animate-fade-in">
-        {/* Logo/Brand */}
         <div className="text-center mb-8">
-          <div className="inline-block p-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl mb-4 shadow-glow">
-            <LogIn className="w-12 h-12 text-white" />
+          <div className="w-16 h-16 bg-purple-600/20 rounded-xl flex items-center justify-center mx-auto mb-4 border border-purple-500/30 text-purple-400">
+            <LayoutDashboard size={32} />
           </div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mb-2">
+          <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-purple-200">
             Welcome Back
-          </h1>
-          <p className="text-purple-300">Sign in to your POS account</p>
+          </h2>
+          <p className="text-slate-400 mt-2 text-sm">Sign in to access your POS dashboard</p>
         </div>
 
-        {/* Login Card */}
-        <div className="glass-dark rounded-2xl p-8 shadow-2xl">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Email Input */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-purple-300">Email Address</label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-purple-400 w-5 h-5" />
-                <input
-                  type="email"
-                  placeholder="you@example.com"
-                  value={form.email}
-                  onChange={e => setForm({ ...form, email: e.target.value })}
-                  className="input-primary pl-11"
-                  required
-                  disabled={loading}
-                />
-              </div>
-            </div>
-
-            {/* Password Input */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-purple-300">Password</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-purple-400 w-5 h-5" />
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  value={form.password}
-                  onChange={e => setForm({ ...form, password: e.target.value })}
-                  className="input-primary pl-11"
-                  required
-                  disabled={loading}
-                />
-              </div>
-            </div>
-
-            {/* Error Message */}
-            {message && !showToast && (
-              <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <span>{message}</span>
-              </div>
-            )}
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn-primary w-full flex items-center justify-center gap-2"
-            >
-              {loading ? (
-                <>
-                  <LoadingSpinner size="sm" />
-                  <span>Signing in...</span>
-                </>
-              ) : (
-                <>
-                  <LogIn className="w-5 h-5" />
-                  <span>Sign In</span>
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Divider */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-purple-500/30"></div>
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-4 bg-slate-900/50 text-purple-400">Don't have an account?</span>
-            </div>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Email Address</label>
+            <input
+              type="email"
+              required
+              className="input-primary"
+              placeholder="admin@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
 
-          {/* Sign Up Link */}
-          <Link
-            to="/auth/signup"
-            className="block text-center text-purple-400 hover:text-purple-300 transition-colors font-medium"
-          >
-            Create a new account →
-          </Link>
-        </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Password</label>
+            <input
+              type="password"
+              required
+              className="input-primary"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
 
-        {/* Footer */}
-        <p className="text-center text-purple-400/50 text-sm mt-6">
-          © 2024 POS Pro. All rights reserved.
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full btn-primary flex items-center justify-center gap-2 group"
+          >
+            {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : 'Sign In'}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-slate-400 text-sm">
+          Don't have an account?{' '}
+          <Link to="/auth/signup" className="text-purple-400 hover:text-purple-300 font-medium transition-colors">
+            Create one
+          </Link>
         </p>
       </div>
     </div>

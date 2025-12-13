@@ -8,11 +8,11 @@
   * {
     @apply antialiased;
   }
-  
+
   html {
     @apply scroll-smooth;
   }
-  
+
   body {
     @apply font-sans bg-slate-900 text-white;
   }
@@ -22,26 +22,25 @@
   .glass {
     @apply bg-white/10 backdrop-blur-xl border border-white/20;
   }
-  
+
   .glass-dark {
     @apply bg-black/40 backdrop-blur-xl border border-purple-500/30;
   }
-  
+
   .input-primary {
-    @apply w-full px-4 py-3 bg-black/40 backdrop-blur-xl border border-purple-500/30 rounded-lg 
-           focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 
-           text-white placeholder-purple-400/50 transition-all;
+    @apply w-full px-4 py-3 bg-black/40 backdrop-blur-xl border border-purple-500/30 rounded-lg focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 text-white placeholder-purple-400/50 transition-all;
   }
-  
+
   .btn-primary {
-    @apply px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg font-semibold 
-           hover:shadow-lg hover:shadow-purple-500/50 transition-all duration-300 
-           disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg font-semibold hover:shadow-lg hover:shadow-purple-500/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed;
   }
-  
+
   .btn-secondary {
-    @apply px-6 py-3 bg-white/10 backdrop-blur-xl border border-white/20 rounded-lg font-semibold 
-           hover:bg-white/20 transition-all duration-300;
+    @apply px-6 py-3 bg-white/10 backdrop-blur-xl border border-white/20 rounded-lg font-semibold hover:bg-white/20 transition-all duration-300;
+  }
+
+  .label-text {
+    @apply block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 ml-1;
   }
 }
 

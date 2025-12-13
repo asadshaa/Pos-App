@@ -1,132 +1,196 @@
 import { useState } from 'react';
-import api from '../utils/api';
 import { useNavigate } from 'react-router-dom';
+import api from '../utils/api';
+import { Upload, Loader2, ArrowLeft } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 
 export default function AddProduct() {
   const navigate = useNavigate();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [imagePreview, setImagePreview] = useState(null);
 
-  const [form, setForm] = useState({
+  const [formData, setFormData] = useState({
     name: '',
     retailPrice: '',
     wholesalePrice: '',
     stock: '',
-    minStock: '',
+    minStock: '5',
+    image: null
   });
 
-  const [image, setImage] = useState(null); // ✅ store image file
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  // handle text/number input changes
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // handle file input
   const handleImageChange = (e) => {
-    if (e.target.files && e.target.files[0]) {
-      setImage(e.target.files[0]);
+    const file = e.target.files[0];
+    if (file) {
+      setFormData(prev => ({ ...prev, image: file }));
+      setImagePreview(URL.createObjectURL(file));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setIsSubmitting(true);
 
-    if (!form.name || !form.retailPrice) {
-      return setError('Name and Retail Price are required');
+    const data = new FormData();
+    data.append('name', formData.name);
+    data.append('retailPrice', formData.retailPrice || 0);
+    if (formData.wholesalePrice) data.append('wholesalePrice', formData.wholesalePrice);
+    data.append('stock', formData.stock || 0);
+    data.append('minStock', formData.minStock || 0);
+    if (formData.expiryDate) data.append('expiryDate', formData.expiryDate);
+    if (formData.image) {
+      data.append('image', formData.image);
     }
 
     try {
-      setLoading(true);
-
-      // ✅ Use FormData for multipart/form-data
-      const formData = new FormData();
-      formData.append('name', form.name);
-      formData.append('retailPrice', form.retailPrice);
-      formData.append('wholesalePrice', form.wholesalePrice || 0);
-      formData.append('stock', form.stock || 0);
-      formData.append('minStock', form.minStock || 5);
-      if (image) formData.append('image', image);
-
-      await api.post('/products', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-
-      navigate('/inventory'); // go back to inventory page
+      await api.post('/products', data);
+      toast.success('Product added successfully');
+      navigate('/inventory');
     } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to add product');
       console.error(err);
-      setError('Failed to add product');
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="max-w-xl mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-4">Add New Product</h1>
+    <div className="max-w-4xl mx-auto animate-fade-in">
+      <button
+        onClick={() => navigate(-1)}
+        className="flex items-center gap-2 text-slate-400 hover:text-white mb-6 transition-colors"
+      >
+        <ArrowLeft size={20} />
+        Back
+      </button>
 
-      {error && (
-        <p className="mb-4 p-2 text-red-600 bg-red-100 rounded">{error}</p>
-      )}
+      <div className="glass-dark p-8 rounded-2xl border border-white/10">
+        <h1 className="text-2xl font-bold mb-6">Add New Product</h1>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          type="text"
-          name="name"
-          placeholder="Product Name"
-          className="w-full border px-3 py-2 rounded"
-          onChange={handleChange}
-        />
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="space-y-6">
+            <div>
+              <label className="label-text">Product Name</label>
+              <input
+                type="text"
+                name="name"
+                required
+                className="input-primary"
+                placeholder="e.g. Wireless Mouse"
+                value={formData.name}
+                onChange={handleChange}
+              />
+            </div>
 
-        <input
-          type="number"
-          name="retailPrice"
-          placeholder="Retail Price"
-          className="w-full border px-3 py-2 rounded"
-          onChange={handleChange}
-        />
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="label-text">Retail Price ($)</label>
+                <input
+                  type="number"
+                  name="retailPrice"
+                  required
+                  className="input-primary"
+                  placeholder="0.00"
+                  step="0.01"
+                  value={formData.retailPrice}
+                  onChange={handleChange}
+                />
+              </div>
+              <div>
+                <label className="label-text">Wholesale ($)</label>
+                <input
+                  type="number"
+                  name="wholesalePrice"
+                  className="input-primary"
+                  placeholder="0.00"
+                  step="0.01"
+                  value={formData.wholesalePrice}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
 
-        <input
-          type="number"
-          name="wholesalePrice"
-          placeholder="Wholesale Price"
-          className="w-full border px-3 py-2 rounded"
-          onChange={handleChange}
-        />
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="label-text">Stock Qty</label>
+                <input
+                  type="number"
+                  name="stock"
+                  required
+                  className="input-primary"
+                  placeholder="0"
+                  value={formData.stock}
+                  onChange={handleChange}
+                />
+              </div>
+              <div>
+                <label className="label-text">Min Stock Alert</label>
+                <input
+                  type="number"
+                  name="minStock"
+                  required
+                  className="input-primary"
+                  value={formData.minStock}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
 
-        <input
-          type="number"
-          name="stock"
-          placeholder="Initial Stock"
-          className="w-full border px-3 py-2 rounded"
-          onChange={handleChange}
-        />
+            {/* Expiry Date */}
+            <div>
+              <label className="label-text">Expiry Date</label>
+              <input
+                type="date"
+                name="expiryDate"
+                className="input-primary w-full"
+                value={formData.expiryDate || ''}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
 
-        <input
-          type="number"
-          name="minStock"
-          placeholder="Minimum Stock Alert Level"
-          className="w-full border px-3 py-2 rounded"
-          onChange={handleChange}
-        />
+          <div className="space-y-6">
+            <label className="label-text">Product Image</label>
+            <div className={`border-2 border-dashed border-white/10 rounded-xl h-64 flex flex-col items-center justify-center cursor-pointer hover:border-purple-500/50 transition-colors relative overflow-hidden bg-black/20 ${imagePreview ? 'border-none' : ''}`}>
+              <input
+                type="file"
+                accept="image/*"
+                className="absolute inset-0 opacity-0 cursor-pointer z-10"
+                onChange={handleImageChange}
+              />
 
-        {/* ✅ IMAGE UPLOAD */}
-        <input
-          type="file"
-          name="image"
-          accept="image/*"
-          onChange={handleImageChange}
-          className="w-full border px-3 py-2 rounded"
-        />
+              {imagePreview ? (
+                <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+              ) : (
+                <div className="text-center text-slate-500">
+                  <Upload size={32} className="mx-auto mb-2" />
+                  <p className="text-sm">Click to upload or drag & drop</p>
+                </div>
+              )}
+            </div>
 
-        <button
-          disabled={loading}
-          className="w-full bg-black text-white py-2 rounded hover:bg-gray-800"
-        >
-          {loading ? 'Saving...' : 'Add Product'}
-        </button>
-      </form>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full btn-primary flex items-center justify-center gap-2 mt-auto"
+            >
+              {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : 'Save Product'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
+
+// Add custom style for label for consistency
+const labelStyle = "block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 ml-1";
+function Label({ children }) { return <label className={labelStyle}>{children}</label> }
+// Quick hack: I used "label-text" class in JSX but didn't define it in CSS yet.
+// I'll add a quick <style> or replace class with the long string.
+// Replacing "label-text" with the long string in the file content above would be best.
+// I'll replace it in my thought for the tool call.

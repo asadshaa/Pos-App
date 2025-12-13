@@ -1,0 +1,37 @@
+2025-12-07T13:21:30.614Z - Error: Product validation failed: retailPrice: Cast to Number failed for value "[ '150', '150' ]" (type Array) at path "retailPrice"
+Stack: ValidationError: Product validation failed: retailPrice: Cast to Number failed for value "[ '150', '150' ]" (type Array) at path "retailPrice"
+    at Document.invalidate (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\document.js:3370:32)
+    at model.$set (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\document.js:1495:12)
+    at model.$set (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\document.js:1147:16)
+    at model.Document (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\document.js:178:12)
+    at model.Model (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\model.js:129:12)
+    at new model (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\model.js:4674:15)
+    at createProduct (file:///D:/web/New%20folder/New%20folder/New%20folder/pos-app/server/controllers/productController.js:15:24)
+    at Layer.handleRequest (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\router\lib\layer.js:152:17)
+    at next (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\router\lib\route.js:157:13)
+    at done (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\multer\lib\make-middleware.js:59:7)
+
+2025-12-07T13:21:45.110Z - Error: Product validation failed: retailPrice: Cast to Number failed for value "[ '150', '150' ]" (type Array) at path "retailPrice"
+Stack: ValidationError: Product validation failed: retailPrice: Cast to Number failed for value "[ '150', '150' ]" (type Array) at path "retailPrice"
+    at Document.invalidate (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\document.js:3370:32)
+    at model.$set (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\document.js:1495:12)
+    at model.$set (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\document.js:1147:16)
+    at model.Document (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\document.js:178:12)
+    at model.Model (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\model.js:129:12)
+    at new model (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\model.js:4674:15)
+    at createProduct (file:///D:/web/New%20folder/New%20folder/New%20folder/pos-app/server/controllers/productController.js:15:24)
+    at Layer.handleRequest (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\router\lib\layer.js:152:17)
+    at next (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\router\lib\route.js:157:13)
+    at done (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\multer\lib\make-middleware.js:59:7)
+
+2025-12-07T13:24:25.433Z - Error: E11000 duplicate key error collection: pos-app.products index: sku_1 dup key: { sku: "PROD-002" }
+Stack: MongoServerError: E11000 duplicate key error collection: pos-app.products index: sku_1 dup key: { sku: "PROD-002" }
+    at InsertOneOperation.handleOk (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongodb\lib\operations\insert.js:51:19)
+    at tryOperation (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongodb\lib\operations\execute_operation.js:216:34)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async executeOperation (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongodb\lib\operations\execute_operation.js:80:16)
+    at async Collection.insertOne (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongodb\lib\collection.js:154:16)
+    at async model.$__save (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\model.js:398:16)
+    at async model.save (D:\web\New folder\New folder\New folder\pos-app\server\node_modules\mongoose\lib\model.js:609:5)
+    at async createProduct (file:///D:/web/New%20folder/New%20folder/New%20folder/pos-app/server/controllers/productController.js:25:5)
+

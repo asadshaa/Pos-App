@@ -1,10 +1,11 @@
-// routes/saleRoutes.js
 import express from 'express';
-import { addSale, getSales } from '../controllers/saleController.js';
+import { createSale, getSales, getDashboardStats } from '../controllers/saleController.js';
+import { protect, adminOnly } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-router.post('/', addSale);       // POST /api/sales
-router.get('/', getSales);       // GET /api/sales
+router.post('/', protect, createSale);
+router.get('/', protect, getSales); // Admin or Cashier can view history (maybe restrict cashier to own?) - Requirement says "Sales History", implies global or filtered. I'll allow both.
+router.get('/dashboard-stats', protect, adminOnly, getDashboardStats);
 
 export default router;

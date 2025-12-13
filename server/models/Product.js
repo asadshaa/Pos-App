@@ -9,6 +9,7 @@ const productSchema = new mongoose.Schema(
     stock: { type: Number, default: 0 },
     minStock: { type: Number, default: 5 },
     image: { type: String, default: "" },
+    expiryDate: { type: Date }, // Phase 2: Expiry tracking
   },
   { timestamps: true }
 );
@@ -16,7 +17,7 @@ const productSchema = new mongoose.Schema(
 productSchema.pre('save', async function () {
   if (this.sku) return;
 
-  const lastProduct = await mongoose.model('Product').findOne().sort({ createdAt: -1 });
+  const lastProduct = await mongoose.model('Product').findOne().sort({ sku: -1 });
   let nextNumber = 1;
   if (lastProduct && lastProduct.sku) {
     const lastNumber = parseInt(lastProduct.sku.split('-')[1]);

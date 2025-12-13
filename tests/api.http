@@ -1,0 +1,57 @@
+@baseUrl = http://localhost:5000/api
+@contentType = application/json
+
+### 1. Register Admin (Standard)
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "name": "New Admin",
+  "email": "newadmin@example.com",
+  "password": "password123",
+  "role": "admin"
+}
+
+### 2. Login as Admin
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@pos.com",
+  "password": "123456"
+}
+
+### 3. Get Current User (Me)
+GET {{baseUrl}}/auth/me
+
+### 4. Get All Products
+GET {{baseUrl}}/products
+
+### 5. Create Sale (POS Checkout)
+POST {{baseUrl}}/sales
+Content-Type: {{contentType}}
+
+{
+  "products": [
+    {
+      "product": "651234567890abcd12345678", 
+      "quantity": 1,
+      "price": 120.00,
+      "cost": 80.00
+    }
+  ],
+  "subtotal": 120.00,
+  "tax": 12.00,
+  "total": 132.00,
+  "profit": 40.00
+}
+
+### 6. Get Dashboard Stats (Admin Only)
+GET {{baseUrl}}/sales/dashboard-stats
+
+### 7. Get Sales History
+GET {{baseUrl}}/sales
+
+### 8. Logout
+POST {{baseUrl}}/auth/logout
